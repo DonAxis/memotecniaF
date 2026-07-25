@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'features/verbs/data/verb_repository.dart';
+import 'features/verbs/domain/verb.dart';
 import 'features/verbs/presentation/game_screen.dart';
 
 class MemotecniaApp extends StatelessWidget {
@@ -19,13 +20,26 @@ class MemotecniaApp extends StatelessWidget {
   }
 }
 
-class _AppLoader extends StatelessWidget {
+class _AppLoader extends StatefulWidget {
   const _AppLoader();
+
+  @override
+  State<_AppLoader> createState() => _AppLoaderState();
+}
+
+class _AppLoaderState extends State<_AppLoader> {
+  late final Future<List<Verb>> _verbsFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _verbsFuture = VerbRepository().loadVerbs();
+  }
 
   @override
   Widget build(BuildContext context) {
     return FutureBuilder(
-      future: VerbRepository().loadVerbs(),
+      future: _verbsFuture,
       builder: (context, snapshot) {
         if (snapshot.hasData) return GameScreen(verbs: snapshot.data!);
         if (snapshot.hasError) {
